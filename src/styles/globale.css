@@ -1,0 +1,110 @@
+/* Stile unico del sito. Niente font esterni né framework CSS:
+   meno byte da scaricare per chi apre il sito dal telefono in officina (V8). */
+
+:root {
+  --colore-testo: #1d2329;
+  --colore-testo-tenue: #4f5b66;
+  --colore-sfondo: #ffffff;
+  --colore-sfondo-alt: #f1f3f5;
+  --colore-bordo: #d5dade;
+  --colore-primario: #1f3a52;      /* blu acciaio */
+  --colore-primario-scuro: #142636;
+  --colore-accento: #b4470f;       /* arancio truciolo, contrasto AA su bianco */
+  --colore-accento-scuro: #8f380b;
+  --colore-ok: #1e6b3a;
+  --colore-errore: #a4161a;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --larghezza: 72rem;
+  --spazio: clamp(1rem, 3vw, 2rem);
+  --raggio: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--colore-testo);
+  background: var(--colore-sfondo);
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+a { color: var(--colore-primario); text-underline-offset: 0.15em; }
+a:hover { color: var(--colore-accento); }
+
+:focus-visible { outline: 3px solid var(--colore-accento); outline-offset: 2px; }
+
+h1, h2, h3 { line-height: 1.2; color: var(--colore-primario-scuro); }
+h1 { font-size: clamp(1.75rem, 4.5vw, 2.75rem); margin: 0 0 0.5em; }
+h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); margin: 1.6em 0 0.5em; }
+h3 { font-size: 1.2rem; margin: 1.4em 0 0.4em; }
+
+.contenitore { width: 100%; max-width: var(--larghezza); margin-inline: auto; padding-inline: var(--spazio); }
+.sezione { padding-block: clamp(2rem, 6vw, 4rem); }
+.sezione--alt { background: var(--colore-sfondo-alt); }
+.testo { max-width: 42rem; }
+.sottotitolo { font-size: 1.2rem; color: var(--colore-testo-tenue); max-width: 42rem; }
+
+.salta-al-contenuto {
+  position: absolute; left: -999px; top: 0;
+  background: var(--colore-primario); color: #fff; padding: 0.75rem 1rem; z-index: 100;
+}
+.salta-al-contenuto:focus { left: 0; }
+
+.visivamente-nascosto {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Pulsanti */
+.pulsante {
+  display: inline-block; padding: 0.8rem 1.4rem; border-radius: var(--raggio);
+  background: var(--colore-accento); color: #fff; font-weight: 600; text-decoration: none;
+  border: 2px solid var(--colore-accento); cursor: pointer; font: inherit; font-weight: 600;
+}
+.pulsante:hover { background: var(--colore-accento-scuro); border-color: var(--colore-accento-scuro); color: #fff; }
+.pulsante--secondario { background: transparent; color: var(--colore-primario); border-color: var(--colore-primario); }
+.pulsante--secondario:hover { background: var(--colore-primario); border-color: var(--colore-primario); color: #fff; }
+.pulsante[disabled] { opacity: 0.6; cursor: progress; }
+
+/* Griglie e schede */
+.griglia { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.scheda {
+  border: 1px solid var(--colore-bordo); border-radius: var(--raggio); background: #fff;
+  overflow: hidden; display: flex; flex-direction: column;
+}
+.scheda__corpo { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+.scheda__corpo h2, .scheda__corpo h3 { margin: 0; }
+.scheda__corpo p { margin: 0; }
+.scheda img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+
+/* Tabelle tecniche: scorrono in orizzontale sul telefono invece di rompere la pagina */
+.tabella-scorrevole { overflow-x: auto; margin-block: 1rem; border: 1px solid var(--colore-bordo); border-radius: var(--raggio); }
+table { border-collapse: collapse; width: 100%; min-width: 30rem; font-size: 0.98rem; }
+caption { text-align: left; padding: 0.75rem 1rem; font-weight: 600; background: var(--colore-sfondo-alt); }
+th, td { text-align: left; padding: 0.6rem 1rem; border-top: 1px solid var(--colore-bordo); vertical-align: top; }
+thead th { background: var(--colore-primario); color: #fff; border-top: 0; }
+td.numero { font-family: var(--font-mono); white-space: nowrap; }
+
+/* Elenco a etichette (materiali) */
+.etichette { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.etichette li { background: var(--colore-sfondo-alt); border: 1px solid var(--colore-bordo); border-radius: 999px; padding: 0.2rem 0.8rem; font-size: 0.95rem; }
+
+/* Avvisi */
+.avviso { border-left: 5px solid var(--colore-primario); background: var(--colore-sfondo-alt); padding: 1rem 1.25rem; border-radius: var(--raggio); }
+.avviso--ok { border-color: var(--colore-ok); }
+.avviso--errore { border-color: var(--colore-errore); }
+.avviso > :first-child { margin-top: 0; }
+.avviso > :last-child { margin-bottom: 0; }
+
+/* Briciole di pane */
+.briciole ol { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem; font-size: 0.95rem; color: var(--colore-testo-tenue); }
+.briciole li + li::before { content: '›'; margin-right: 0.4rem; }

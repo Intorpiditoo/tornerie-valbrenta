@@ -1,0 +1,49 @@
+---
+import { azienda, indirizzoCompleto } from '../data/azienda';
+import { vociMenu } from '../data/navigazione';
+const anno = new Date().getFullYear();
+---
+<footer class="pie">
+  <div class="contenitore pie__griglia">
+    <section>
+      <h2>{azienda.nome}</h2>
+      <p>Lavorazioni meccaniche di precisione conto terzi dal {azienda.fondazione}.</p>
+      <address>
+        {indirizzoCompleto}<br />
+        Tel. <a href={`tel:${azienda.telefonoLink}`}>{azienda.telefono}</a><br />
+        <a href={`mailto:${azienda.emailCommerciale}`}>{azienda.emailCommerciale}</a>
+      </address>
+    </section>
+    <nav aria-label="Menu a piè di pagina">
+      <h2>Il sito</h2>
+      <ul>
+        {vociMenu.map((v) => <li><a href={v.href}>{v.etichetta}</a></li>)}
+        <li><a href="/privacy/">Privacy e cookie</a></li>
+      </ul>
+    </nav>
+    <section>
+      <h2>Orari</h2>
+      <ul>
+        {azienda.orari.map((o) => <li>{o.giorni}: {o.ore}</li>)}
+      </ul>
+      <p class="pie__nota">{azienda.chiusuraEstiva}</p>
+    </section>
+  </div>
+  <div class="contenitore pie__legale">
+    <p>© {anno} {azienda.nome} · P. IVA {azienda.partitaIva} · REA {azienda.rea} · Cap. soc. {azienda.capitaleSociale}</p>
+    <p>Sito realizzato per un progetto didattico: azienda, dati e immagini sono di fantasia.</p>
+  </div>
+</footer>
+
+<style>
+  .pie { background: var(--colore-primario-scuro); color: #dfe6ec; margin-top: 3rem; font-size: 0.98rem; }
+  .pie a { color: #fff; }
+  .pie h2 { color: #fff; font-size: 1.1rem; margin: 0 0 0.75rem; }
+  .pie ul { list-style: none; padding: 0; margin: 0; }
+  .pie li { margin-bottom: 0.35rem; }
+  .pie address { font-style: normal; }
+  .pie__griglia { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding-block: 2.5rem; }
+  .pie__nota { font-size: 0.92rem; }
+  .pie__legale { border-top: 1px solid #36506a; padding-block: 1rem; font-size: 0.88rem; }
+  .pie__legale p { margin: 0.25rem 0; }
+</style>

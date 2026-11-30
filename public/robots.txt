@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /preventivo/
+
+Sitemap: https://www.tornerievalbrenta.it/sitemap-index.xml

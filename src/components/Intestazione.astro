@@ -1,0 +1,72 @@
+---
+import { vociMenu } from '../data/navigazione';
+const percorso = Astro.url.pathname;
+const attiva = (href: string) => percorso === href || percorso.startsWith(href) || percorso + '/' === href;
+---
+<header class="intestazione">
+  <div class="contenitore intestazione__riga">
+    <a class="marchio" href="/" aria-label="Tornerie Valbrenta, pagina iniziale">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="3" />
+        <circle cx="18" cy="18" r="6" fill="currentColor" />
+        <path d="M18 2v6M18 28v6M2 18h6M28 18h6" stroke="currentColor" stroke-width="3" />
+      </svg>
+      <span>Tornerie <strong>Valbrenta</strong></span>
+    </a>
+    <button class="menu-pulsante" type="button" aria-expanded="false" aria-controls="menu-principale" hidden>
+      <span class="menu-pulsante__icona" aria-hidden="true"></span>
+      Menu
+    </button>
+    <nav id="menu-principale" class="menu" aria-label="Menu principale">
+      <ul>
+        {vociMenu.map((voce) => (
+          <li>
+            <a href={voce.href} aria-current={attiva(voce.href) ? 'page' : undefined}>{voce.etichetta}</a>
+          </li>
+        ))}
+        <li><a class="pulsante menu__cta" href="/contatti/#preventivo">Richiedi un preventivo</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Il menu a tendina si attiva solo se JavaScript funziona:
+  // senza JavaScript il menu resta sempre visibile.
+  const pulsante = document.querySelector<HTMLButtonElement>('.menu-pulsante');
+  const menu = document.getElementById('menu-principale');
+  if (pulsante && menu) {
+    pulsante.hidden = false;
+    menu.dataset.comprimibile = '';
+    pulsante.addEventListener('click', () => {
+      const aperto = pulsante.getAttribute('aria-expanded') === 'true';
+      pulsante.setAttribute('aria-expanded', String(!aperto));
+    });
+  }
+</script>
+
+<style>
+  .intestazione { background: var(--colore-primario-scuro); color: #fff; position: sticky; top: 0; z-index: 50; }
+  .intestazione__riga { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; min-height: 4rem; }
+  .marchio { display: flex; align-items: center; gap: 0.6rem; color: #fff; text-decoration: none; font-size: 1.15rem; letter-spacing: 0.02em; }
+  .marchio:hover { color: #fff; }
+  .menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+  .menu a:not(.pulsante) { color: #fff; text-decoration: none; padding: 0.5rem 0.25rem; display: inline-block; border-bottom: 3px solid transparent; }
+  .menu a:not(.pulsante):hover, .menu a[aria-current='page'] { border-bottom-color: var(--colore-accento); color: #fff; }
+  .menu__cta { padding: 0.5rem 1rem; }
+  .menu-pulsante { background: transparent; color: #fff; border: 2px solid #fff; border-radius: var(--raggio); padding: 0.45rem 0.8rem; font: inherit; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+  .menu-pulsante__icona, .menu-pulsante__icona::before, .menu-pulsante__icona::after { display: block; width: 18px; height: 2px; background: currentColor; position: relative; }
+  .menu-pulsante__icona::before, .menu-pulsante__icona::after { content: ''; position: absolute; }
+  .menu-pulsante__icona::before { top: -6px; }
+  .menu-pulsante__icona::after { top: 6px; }
+
+  @media (max-width: 60rem) {
+    .menu { width: 100%; }
+    .menu ul { flex-direction: column; align-items: stretch; padding-bottom: 1rem; }
+    .menu[data-comprimibile] { display: none; }
+    .menu-pulsante[aria-expanded='true'] + .menu { display: block; }
+  }
+  @media (min-width: 60.01rem) {
+    .menu-pulsante { display: none !important; }
+  }
+</style>

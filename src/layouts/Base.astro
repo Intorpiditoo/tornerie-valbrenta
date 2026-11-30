@@ -1,0 +1,38 @@
+---
+import '../styles/globale.css';
+import Seo from '../components/Seo.astro';
+import Intestazione from '../components/Intestazione.astro';
+import PiePagina from '../components/PiePagina.astro';
+import DatiStrutturati from '../components/DatiStrutturati.astro';
+import { datiOrganizzazione } from '../data/schema';
+
+interface Props {
+  titolo: string;
+  descrizione: string;
+  immagine?: string;
+  tipo?: 'website' | 'article';
+  noindex?: boolean;
+  datiStrutturati?: Record<string, unknown>[];
+}
+const { titolo, descrizione, immagine, tipo, noindex, datiStrutturati = [] } = Astro.props;
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#142636" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Seo {titolo} {descrizione} {immagine} {tipo} {noindex} />
+    <DatiStrutturati dati={[datiOrganizzazione, ...datiStrutturati]} />
+  </head>
+  <body>
+    <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+    <Intestazione />
+    <main id="contenuto">
+      <slot />
+    </main>
+    <PiePagina />
+  </body>
+</html>

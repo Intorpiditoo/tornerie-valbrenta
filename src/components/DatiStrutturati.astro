@@ -1,0 +1,8 @@
+---
+// Dati strutturati schema.org: dicono a Google chi è l'azienda, dove si trova
+// e che cosa fa, così può mostrarla nelle ricerche locali (R6).
+interface Props { dati: Record<string, unknown> | Record<string, unknown>[] }
+const { dati } = Astro.props;
+const json = JSON.stringify(dati).replace(/</g, '\\u003c');
+---
+<script type="application/ld+json" set:html={json} />
