@@ -102,7 +102,8 @@ const accetta = ESTENSIONI_AMMESSE.join(',');
   const percentuale = document.getElementById('percentuale') as HTMLSpanElement;
   const pulsante = document.getElementById('invia') as HTMLButtonElement;
 
-  const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1)} MB`;
+  // Arrotonda per eccesso: un file da 20,03 MB non deve apparire come «20.0 MB».
+  const mb = (b: number) => `${(Math.ceil((b / 1024 / 1024) * 10) / 10).toFixed(1).replace(".", ",")} MB`;
 
   function problemiFile(): string[] {
     const file = Array.from(inputFile.files ?? []);
@@ -188,7 +189,8 @@ const accetta = ESTENSIONI_AMMESSE.join(',');
   @media (min-width: 60rem) { .contatti { grid-template-columns: 1fr 2fr; } }
   .contatti h2 { margin-top: 0; }
   address { font-style: normal; margin-bottom: 1rem; }
-  .recapiti { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; }
+  .recapiti { margin: 0 0 1rem; }
+  .recapiti dt { font-size: 0.9rem; margin-top: 0.6rem; }
   .recapiti dt { color: var(--colore-testo-tenue); }
   .recapiti dd { margin: 0; overflow-wrap: anywhere; }
   .modulo-preventivo { background: var(--colore-sfondo-alt); padding: var(--spazio); border-radius: var(--raggio); scroll-margin-top: 5rem; }

@@ -48,9 +48,9 @@ const attiva = (href: string) => percorso === href || percorso.startsWith(href) 
 <style>
   .intestazione { background: var(--colore-primario-scuro); color: #fff; position: sticky; top: 0; z-index: 50; }
   .intestazione__riga { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; min-height: 4rem; }
-  .marchio { display: flex; align-items: center; gap: 0.6rem; color: #fff; text-decoration: none; font-size: 1.15rem; letter-spacing: 0.02em; }
+  .marchio { display: flex; align-items: center; gap: 0.6rem; color: #fff; text-decoration: none; font-size: 1.1rem; white-space: nowrap; letter-spacing: 0.02em; }
   .marchio:hover { color: #fff; }
-  .menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; align-items: center; }
+  .menu ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; align-items: center; font-size: 0.97rem; }
   .menu a:not(.pulsante) { color: #fff; text-decoration: none; padding: 0.5rem 0.25rem; display: inline-block; border-bottom: 3px solid transparent; }
   .menu a:not(.pulsante):hover, .menu a[aria-current='page'] { border-bottom-color: var(--colore-accento); color: #fff; }
   .menu__cta { padding: 0.5rem 1rem; }
@@ -60,13 +60,13 @@ const attiva = (href: string) => percorso === href || percorso.startsWith(href) 
   .menu-pulsante__icona::before { top: -6px; }
   .menu-pulsante__icona::after { top: 6px; }
 
-  @media (max-width: 60rem) {
+  @media (max-width: 68rem) {
     .menu { width: 100%; }
     .menu ul { flex-direction: column; align-items: stretch; padding-bottom: 1rem; }
     .menu[data-comprimibile] { display: none; }
     .menu-pulsante[aria-expanded='true'] + .menu { display: block; }
   }
-  @media (min-width: 60.01rem) {
+  @media (min-width: 68.01rem) {
     .menu-pulsante { display: none !important; }
   }
 </style>
