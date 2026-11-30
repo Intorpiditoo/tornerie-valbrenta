@@ -1,0 +1,93 @@
+# Configurazione del pannello notizie (Decap CMS) – R5.
+#
+# Il marketing può creare, modificare e cancellare SOLO le notizie:
+# pagine, schede di lavorazione, grafica e codice non compaiono nel pannello.
+#
+# - In locale (npm start) il pannello scrive direttamente i file in
+#   src/content/notizie e le foto in src/assets/notizie tramite decap-server.
+# - Online, lo stesso pannello salverebbe le modifiche nel repository Git
+#   (backend git-gateway) e la pubblicazione ripartirebbe da sola.
+
+backend:
+  name: git-gateway
+  branch: main
+  commit_messages:
+    create: 'docs(notizie): pubblica "{{slug}}"'
+    update: 'docs(notizie): aggiorna "{{slug}}"'
+    delete: 'docs(notizie): elimina "{{slug}}"'
+    uploadMedia: 'docs(notizie): carica la foto "{{path}}"'
+    deleteMedia: 'docs(notizie): elimina la foto "{{path}}"'
+
+local_backend: true
+locale: it
+site_url: http://localhost:4321
+display_url: http://localhost:4321
+logo_url: /favicon.svg
+
+# Le foto caricate vanno accanto alle altre immagini del sito: Astro le
+# ridimensiona da sola, qualunque sia la loro grandezza originale.
+media_folder: src/assets/notizie
+public_folder: ../../assets/notizie
+
+collections:
+  - name: notizie
+    label: Notizie
+    label_singular: notizia
+    description: >-
+      Le notizie compaiono nella pagina Notizie e in home page.
+      Compila i campi e premi «Pubblica»: la notizia è online dopo pochi secondi.
+      Una notizia segnata come bozza non compare sul sito.
+    folder: src/content/notizie
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{year}}-{{month}}-{{slug}}'
+    identifier_field: titolo
+    summary: '{{titolo}} ({{data | date(''DD/MM/YYYY'')}})'
+    sortable_fields: ['data', 'titolo']
+    view_filters:
+      - { label: 'Bozze', field: bozza, pattern: true }
+    fields:
+      - label: Titolo
+        name: titolo
+        widget: string
+        hint: Da 5 a 90 caratteri. Esempio «In officina è arrivato un nuovo tornio».
+        pattern: ['^.{5,90}$', 'Il titolo deve avere da 5 a 90 caratteri']
+      - label: Data
+        name: data
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: DD/MM/YYYY
+        time_format: false
+        picker_utc: true
+      - label: Sommario
+        name: sommario
+        widget: text
+        hint: Due righe che compaiono nell'elenco delle notizie e su Google (da 20 a 200 caratteri).
+        pattern: ['^[\s\S]{20,200}$', 'Il sommario deve avere da 20 a 200 caratteri']
+      - label: Foto
+        name: immagine
+        widget: image
+        required: false
+        choose_url: false
+        media_library:
+          config:
+            max_file_size: 15000000
+        hint: Va bene anche la foto originale del telefono, il sito la rimpicciolisce da solo (massimo 15 MB).
+      - label: Descrizione della foto
+        name: testoAlternativo
+        widget: string
+        required: false
+        hint: Che cosa si vede nella foto, per chi non può vederla (es. «Il nuovo tornio installato in reparto»).
+      - label: Bozza (non pubblicare ancora)
+        name: bozza
+        widget: boolean
+        default: false
+        required: false
+      - label: Testo
+        name: body
+        widget: markdown
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list]
+        editor_components: []
+        modes: [rich_text]

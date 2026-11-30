@@ -8,7 +8,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "start": "concurrently --names sito,cms --prefix-colors blue,magenta --kill-others \"npm:dev\" \"npm:cms\"",
+    "start": "concurrently --names sito,pannello --prefix-colors blue,magenta --kill-others \"astro dev --ignore-lock\" \"decap-server\"",
     "dev": "astro dev",
     "cms": "decap-server",
     "build": "astro build",
