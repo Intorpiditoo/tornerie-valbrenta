@@ -1,0 +1,55 @@
+---
+import { stat } from 'node:fs/promises';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import Briciole from '../components/Briciole.astro';
+import { certificati } from '../data/certificati';
+
+// Il peso del file viene letto al momento della build, così è sempre giusto
+// anche quando il PDF viene sostituito.
+const conPeso = await Promise.all(
+  certificati.map(async (c) => {
+    const { size } = await stat(path.join(process.cwd(), 'public', c.file));
+    return { ...c, pesoKb: Math.max(1, Math.round(size / 1024)) };
+  }),
+);
+const formatoData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base
+  titolo="Certificazioni ISO 9001, ISO 14001 e IATF 16949 | Tornerie Valbrenta"
+  descrizione="Scarica i certificati ISO 9001, ISO 14001 e IATF 16949 di Tornerie Valbrenta, officina meccanica conto terzi a Valbrenta (Vicenza)."
+>
+  <div class="contenitore sezione">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Certificazioni', url: '/certificazioni/' }]} />
+    <h1>Certificazioni</h1>
+    <p class="sottotitolo">I nostri sistemi di gestione sono certificati da un ente esterno e verificati ogni anno. Gli uffici acquisti possono scaricare qui i certificati in vigore per la qualifica fornitori.</p>
+
+    <ul class="certificati">
+      {conPeso.map((c) => (
+        <li class="scheda">
+          <div class="scheda__corpo">
+            <h2>{c.norma}</h2>
+            <p><strong>{c.titolo}</strong></p>
+            <p>{c.descrizione}</p>
+            <p class="dettagli">Certificato n. {c.numero} · valido fino al {formatoData.format(new Date(c.scadenza))}</p>
+            <p class="azione">
+              <a class="pulsante pulsante--secondario" href={c.file} download>
+                Scarica il certificato <span class="visivamente-nascosto">{c.norma}</span>
+                <span class="formato">(PDF, {c.pesoKb} KB)</span>
+              </a>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <p class="avviso">Vi serve un documento che non trovate qui (autodichiarazioni, certificati dei materiali 3.1, codice di condotta)? Scrivete all'<a href="/contatti/">ufficio commerciale</a>.</p>
+  </div>
+</Base>
+<style>
+  .certificati { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .certificati h2 { font-size: 1.3rem; }
+  .dettagli { font-size: 0.92rem; color: var(--colore-testo-tenue); }
+  .azione { margin-top: auto !important; padding-top: 0.75rem; }
+  .formato { font-weight: normal; font-size: 0.9rem; }
+</style>

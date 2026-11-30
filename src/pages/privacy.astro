@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Briciole from '../components/Briciole.astro';
+import { azienda, indirizzoCompleto } from '../data/azienda';
+---
+<Base titolo="Privacy e cookie | Tornerie Valbrenta" descrizione="Informativa sul trattamento dei dati personali e sull'uso dei cookie del sito di Tornerie Valbrenta S.r.l.">
+  <div class="contenitore sezione testo">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Privacy e cookie', url: '/privacy/' }]} />
+    <h1>Privacy e cookie</h1>
+    <p><em>Testo di esempio per il progetto didattico: in un caso reale va rivisto da un consulente privacy.</em></p>
+
+    <h2>Titolare del trattamento</h2>
+    <p>{azienda.nome}, {indirizzoCompleto}, P. IVA {azienda.partitaIva}. Contatto: <a href={`mailto:${azienda.emailCommerciale}`}>{azienda.emailCommerciale}</a>.</p>
+
+    <h2>Cookie e statistiche</h2>
+    <p>Questo sito <strong>non usa cookie di profilazione né strumenti di statistica</strong> e non carica contenuti da servizi esterni (font, mappe, video). Per questo non viene mostrato alcun banner di consenso: non c'è nulla da accettare.</p>
+    <p>Il server registra, come ogni server web, i dati tecnici delle richieste (indirizzo IP, pagina richiesta, data e ora) solo per sicurezza e per il tempo strettamente necessario.</p>
+
+    <h2>Richieste di preventivo</h2>
+    <p>Quando inviate il modulo di richiesta preventivo raccogliamo i dati che inserite (nome, azienda, email, telefono, messaggio) e i file allegati. Li usiamo solo per rispondere alla richiesta e per l'eventuale rapporto commerciale che ne segue (base giuridica: misure precontrattuali, art. 6.1.b GDPR). I disegni tecnici sono trattati come informazioni riservate e non vengono condivisi con terzi.</p>
+    <p>Le richieste sono conservate per 24 mesi se non seguite da un ordine, poi cancellate.</p>
+
+    <h2>Candidature</h2>
+    <p>I curriculum inviati a <a href={`mailto:${azienda.emailPersonale}`}>{azienda.emailPersonale}</a> sono usati solo per la selezione e conservati per 12 mesi.</p>
+
+    <h2>I vostri diritti</h2>
+    <p>Potete chiedere in ogni momento di vedere, correggere o cancellare i vostri dati scrivendo a <a href={`mailto:${azienda.emailCommerciale}`}>{azienda.emailCommerciale}</a>, e presentare reclamo al Garante per la protezione dei dati personali.</p>
+  </div>
+</Base>
