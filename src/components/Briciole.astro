@@ -1,0 +1,14 @@
+---
+import DatiStrutturati from './DatiStrutturati.astro';
+import { briciole } from '../data/schema';
+interface Props { voci: { nome: string; url: string }[] }
+const { voci } = Astro.props;
+---
+<nav class="briciole" aria-label="Sei qui">
+  <ol>
+    {voci.map((v, i) => (
+      <li>{i < voci.length - 1 ? <a href={v.url}>{v.nome}</a> : <span aria-current="page">{v.nome}</span>}</li>
+    ))}
+  </ol>
+</nav>
+<DatiStrutturati dati={briciole(voci)} />

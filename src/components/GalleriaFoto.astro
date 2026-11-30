@@ -1,0 +1,44 @@
+---
+// Galleria delle foto di una lavorazione.
+// Astro ridimensiona le foto originali (4000×3000) al momento della
+// costruzione del sito e le serve in AVIF/WebP alla larghezza giusta per lo
+// schermo: dal telefono si scaricano poche decine di KB invece di vari MB (V4, V8).
+// Ogni miniatura apre una versione grande, che funziona anche sul telefono.
+import type { ImageMetadata } from 'astro';
+import { Picture, getImage } from 'astro:assets';
+
+interface Props { foto: { src: ImageMetadata; alt: string }[] }
+const { foto } = Astro.props;
+
+const grandi = await Promise.all(
+  foto.map((f) => getImage({ src: f.src, width: 1600, format: 'webp', quality: 80 })),
+);
+---
+<ul class="galleria">
+  {foto.map((f, i) => (
+    <li class={i === 0 ? 'galleria__principale' : undefined}>
+      <a href={grandi[i].src} aria-label={`${f.alt} (apri la foto ingrandita)`}>
+        <Picture
+          src={f.src}
+          alt={f.alt}
+          formats={['avif', 'webp']}
+          widths={i === 0 ? [480, 800, 1200] : [320, 480, 640]}
+          sizes={i === 0 ? '(min-width: 72rem) 46rem, 100vw' : '(min-width: 72rem) 23rem, 50vw'}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
+          quality={75}
+          width={i === 0 ? 1200 : 640}
+        />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .galleria { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: 1fr 1fr; }
+  .galleria__principale { grid-column: 1 / -1; }
+  .galleria a { display: block; border-radius: var(--raggio); overflow: hidden; }
+  .galleria :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.2s; }
+  .galleria a:hover :global(img) { transform: scale(1.02); }
+  @media (prefers-reduced-motion: reduce) { .galleria :global(img) { transition: none; } }
+</style>

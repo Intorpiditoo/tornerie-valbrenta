@@ -1,0 +1,87 @@
+---
+// Modello unico per le tre schede di lavorazione (R2): tutte le schede
+// escono da questo file, quindi sono costruite allo stesso modo per forza.
+import { getCollection, render } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Briciole from '../../components/Briciole.astro';
+import GalleriaFoto from '../../components/GalleriaFoto.astro';
+import TabellaTecnica from '../../components/TabellaTecnica.astro';
+import InvitoPreventivo from '../../components/InvitoPreventivo.astro';
+import { azienda } from '../../data/azienda';
+
+export async function getStaticPaths() {
+  const lavorazioni = await getCollection('lavorazioni');
+  return lavorazioni.map((lavorazione) => ({ params: { id: lavorazione.id }, props: { lavorazione } }));
+}
+
+const { lavorazione } = Astro.props;
+const d = lavorazione.data;
+const { Content } = await render(lavorazione);
+const anteprima = await getImage({ src: d.foto[0].src, width: 1200, format: 'jpg' });
+const tuttiMateriali = d.materiali.flatMap((m) => m.voci);
+
+const servizio = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: `${d.titolo} conto terzi`,
+  serviceType: d.titolo,
+  description: d.descrizione,
+  provider: { '@id': 'https://www.tornerievalbrenta.it/#azienda' },
+  areaServed: azienda.zoneServite,
+  url: new URL(`/lavorazioni/${lavorazione.id}/`, Astro.site).href,
+};
+---
+<Base titolo={d.titoloSeo} descrizione={d.descrizione} immagine={anteprima.src} datiStrutturati={[servizio]}>
+  <article class="contenitore sezione">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Lavorazioni', url: '/lavorazioni/' }, { nome: d.titolo, url: `/lavorazioni/${lavorazione.id}/` }]} />
+
+    <div class="scheda-lavorazione">
+      <div class="scheda-lavorazione__testo">
+        <h1>{d.titolo} conto terzi</h1>
+        <p class="sottotitolo">{d.sintesi}</p>
+        <Content />
+        <h2>Parco macchine</h2>
+        <p>{d.macchine}</p>
+      </div>
+      <div class="scheda-lavorazione__foto">
+        <h2 class="visivamente-nascosto">Fotografie</h2>
+        <GalleriaFoto foto={d.foto} />
+      </div>
+    </div>
+
+    <section aria-labelledby="titolo-materiali">
+      <h2 id="titolo-materiali">Materiali lavorati</h2>
+      <div class="griglia griglia--materiali">
+        {d.materiali.map((m) => (
+          <div>
+            <h3>{m.gruppo}</h3>
+            <ul class="etichette">{m.voci.map((v) => <li>{v}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="titolo-capacita">
+      <h2 id="titolo-capacita">Dimensioni massime e tolleranze</h2>
+      <div class="griglia">
+        <TabellaTecnica titolo={`Dimensioni massime – ${d.titolo.toLowerCase()}`} righe={d.dimensioniMassime} />
+        <TabellaTecnica titolo={`Tolleranze ottenibili – ${d.titolo.toLowerCase()}`} righe={d.tolleranze} />
+      </div>
+      <p class="nota">Valori indicativi: per pezzi fuori da questi limiti o con tolleranze più strette contattate l'ufficio tecnico.</p>
+    </section>
+  </article>
+  <InvitoPreventivo titolo={`Ci serve il disegno per un preventivo di ${d.titolo.toLowerCase()}`} />
+  <p class="visivamente-nascosto">Materiali: {tuttiMateriali.join(', ')}.</p>
+</Base>
+
+<style>
+  .scheda-lavorazione { display: grid; gap: 2rem; }
+  @media (min-width: 60rem) {
+    .scheda-lavorazione { grid-template-columns: 1fr 1fr; align-items: start; }
+    .scheda-lavorazione__foto { position: sticky; top: 5rem; }
+  }
+  .griglia--materiali { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .griglia--materiali h3 { margin-top: 0; font-size: 1.05rem; }
+  .nota { font-size: 0.95rem; color: var(--colore-testo-tenue); }
+</style>

@@ -1,0 +1,32 @@
+---
+interface Props {
+  titolo: string;
+  righe: { voce: string; valore: string; nota?: string }[];
+}
+const { titolo, righe } = Astro.props;
+const conNote = righe.some((r) => r.nota);
+---
+<div class="tabella-scorrevole" role="region" aria-label={titolo} tabindex="0">
+  <table>
+    <caption>{titolo}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Caratteristica</th>
+        <th scope="col">Valore</th>
+        {conNote && <th scope="col">Note</th>}
+      </tr>
+    </thead>
+    <tbody>
+      {righe.map((r) => (
+        <tr>
+          <th scope="row">{r.voce}</th>
+          <td class="numero">{r.valore}</td>
+          {conNote && <td>{r.nota ?? '—'}</td>}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  tbody th { font-weight: normal; background: transparent; color: inherit; }
+</style>

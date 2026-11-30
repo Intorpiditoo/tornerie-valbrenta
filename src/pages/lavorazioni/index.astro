@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Briciole from '../../components/Briciole.astro';
+import InvitoPreventivo from '../../components/InvitoPreventivo.astro';
+
+const lavorazioni = (await getCollection('lavorazioni')).sort((a, b) => a.data.ordine - b.data.ordine);
+---
+<Base
+  titolo="Lavorazioni meccaniche conto terzi: tornitura, fresatura, rettifica | Tornerie Valbrenta"
+  descrizione="Tornitura CNC, fresatura CNC a 3 e 5 assi e rettifica conto terzi a Valbrenta (Vicenza) su acciaio, inox, ottone, alluminio e ghisa."
+>
+  <div class="contenitore sezione">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Lavorazioni', url: '/lavorazioni/' }]} />
+    <h1>Lavorazioni meccaniche di precisione conto terzi</h1>
+    <p class="sottotitolo">Lavoriamo su disegno del cliente, dal prototipo alla serie. Ogni scheda riporta materiali, dimensioni massime e tolleranze ottenibili.</p>
+
+    <div class="griglia">
+      {lavorazioni.map((l) => (
+        <article class="scheda">
+          <Picture src={l.data.foto[0].src} alt="" formats={['avif', 'webp']} widths={[400, 640]} sizes="(min-width: 72rem) 22rem, 100vw" width={640} quality={70} />
+          <div class="scheda__corpo">
+            <h2><a href={`/lavorazioni/${l.id}/`}>{l.data.titolo}</a></h2>
+            <p>{l.data.sintesi}</p>
+            <p><strong>Max:</strong> {l.data.dimensioniMassime[0].voce.toLowerCase()} {l.data.dimensioniMassime[0].valore} · <strong>Tolleranza:</strong> {l.data.tolleranze[0].valore}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <section class="avviso" style="margin-top: 2rem">
+      <h2>Trattamenti, collaudo e montaggio</h2>
+      <p>Trattamenti termici e superficiali, collaudo e montaggio di gruppi li coordiniamo con fornitori di fiducia: chiedete all'ufficio commerciale.</p>
+    </section>
+  </div>
+  <InvitoPreventivo />
+</Base>

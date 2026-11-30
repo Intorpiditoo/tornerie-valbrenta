@@ -1,0 +1,19 @@
+---
+interface Props { titolo?: string }
+const { titolo = 'Hai un disegno da farci valutare?' } = Astro.props;
+---
+<section class="invito">
+  <div class="contenitore invito__riga">
+    <div>
+      <h2>{titolo}</h2>
+      <p>Mandaci il disegno in PDF, DXF, DWG o STEP (fino a 20 MB per file): l'ufficio commerciale risponde entro due giorni lavorativi.</p>
+    </div>
+    <a class="pulsante" href="/contatti/#preventivo">Richiedi un preventivo</a>
+  </div>
+</section>
+<style>
+  .invito { background: var(--colore-primario); color: #fff; padding-block: 2rem; margin-top: 2rem; }
+  .invito h2 { color: #fff; margin-top: 0; }
+  .invito p { margin-bottom: 0; max-width: 40rem; }
+  .invito__riga { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; justify-content: space-between; }
+</style>
