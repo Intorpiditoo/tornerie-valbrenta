@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { azienda, chiusuraInCorso } from '../../data/azienda';
+export const prerender = false;
+
+const codice = Astro.url.searchParams.get('codice')?.match(/^PV-\d{8}-[A-Z0-9]{4}$/)?.[0];
+const chiusura = chiusuraInCorso();
+const formatoData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long' });
+---
+<Base titolo="Richiesta inviata | Tornerie Valbrenta" descrizione="Conferma di ricezione della richiesta di preventivo." noindex>
+  <div class="contenitore sezione testo">
+    <div class="avviso avviso--ok" role="status">
+      <h1>Richiesta ricevuta</h1>
+      {codice && <p>Il codice della vostra richiesta è <strong class="codice">{codice}</strong>. Conservatelo: vi servirà per qualsiasi comunicazione.</p>}
+      <p>Vi abbiamo mandato una email di conferma. L'ufficio commerciale vi risponderà di norma entro due giorni lavorativi.</p>
+      {chiusura && (
+        <p><strong>L'azienda è chiusa per {chiusura.motivo} fino al {formatoData.format(new Date(chiusura.al))}.</strong> La richiesta è registrata e sarà lavorata alla riapertura.</p>
+      )}
+    </div>
+    <p>Per urgenze: <a href={`mailto:${azienda.emailCommerciale}`}>{azienda.emailCommerciale}</a> · <a href={`tel:${azienda.telefonoLink}`}>{azienda.telefono}</a></p>
+    <p><a href="/">Torna alla pagina iniziale</a></p>
+  </div>
+</Base>
+<style>.codice { font-family: var(--font-mono); font-size: 1.2em; }</style>

@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { azienda } from '../../data/azienda';
+export const prerender = false;
+const motivo = (Astro.url.searchParams.get('motivo') ?? '').slice(0, 800);
+---
+<Base titolo="Richiesta non inviata | Tornerie Valbrenta" descrizione="La richiesta di preventivo non è stata inviata." noindex>
+  <div class="contenitore sezione testo">
+    <div class="avviso avviso--errore" role="alert">
+      <h1>La richiesta non è stata inviata</h1>
+      {motivo && <p>{motivo}</p>}
+      <p>Tornate al modulo con il tasto «Indietro» del browser per correggere: i dati inseriti di solito restano compilati.</p>
+    </div>
+    <p>In alternativa mandate il disegno via email a <a href={`mailto:${azienda.emailCommerciale}`}>{azienda.emailCommerciale}</a>.</p>
+    <p><a class="pulsante" href="/contatti/#preventivo">Torna al modulo</a></p>
+  </div>
+</Base>

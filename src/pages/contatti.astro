@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import Briciole from '../components/Briciole.astro';
+import { azienda, indirizzoCompleto } from '../data/azienda';
+import { MAX_FILE_MB, MAX_FILE_NUMERO, ESTENSIONI_AMMESSE, LAVORAZIONI_MODULO } from '../data/preventivo';
+
+const mappa = `https://www.openstreetmap.org/?mlat=${azienda.geo.lat}&mlon=${azienda.geo.lng}#map=15/${azienda.geo.lat}/${azienda.geo.lng}`;
+const accetta = ESTENSIONI_AMMESSE.join(',');
+---
+<Base
+  titolo="Contatti e richiesta preventivo | Tornerie Valbrenta, Valbrenta (VI)"
+  descrizione="Richiedi un preventivo per tornitura, fresatura o rettifica conto terzi: allega il disegno in PDF, DXF, DWG o STEP. Tornerie Valbrenta, Valbrenta (Vicenza)."
+>
+  <div class="contenitore sezione">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Contatti', url: '/contatti/' }]} />
+    <h1>Contatti</h1>
+
+    <div class="contatti">
+      <section aria-labelledby="recapiti">
+        <h2 id="recapiti">Recapiti</h2>
+        <address>
+          <strong>{azienda.nome}</strong><br />
+          {indirizzoCompleto}<br />
+          <a href={mappa} rel="noopener">Apri la mappa (OpenStreetMap)</a>
+        </address>
+        <dl class="recapiti">
+          <dt>Telefono</dt><dd><a href={`tel:${azienda.telefonoLink}`}>{azienda.telefono}</a></dd>
+          <dt>Ufficio commerciale</dt><dd><a href={`mailto:${azienda.emailCommerciale}`}>{azienda.emailCommerciale}</a></dd>
+          <dt>Candidature</dt><dd><a href={`mailto:${azienda.emailPersonale}`}>{azienda.emailPersonale}</a></dd>
+          <dt>PEC</dt><dd>{azienda.pec}</dd>
+        </dl>
+        <h3>Orari</h3>
+        <ul>{azienda.orari.map((o) => <li>{o.giorni}: {o.ore}</li>)}</ul>
+        <p class="avviso">{azienda.chiusuraEstiva} Il modulo qui accanto funziona anche durante la chiusura.</p>
+      </section>
+
+      <section id="preventivo" aria-labelledby="titolo-preventivo" class="modulo-preventivo">
+        <h2 id="titolo-preventivo">Richiedi un preventivo</h2>
+        <p>Allegate il disegno e diteci materiale e quantità: vi rispondiamo di norma entro due giorni lavorativi. I campi con * sono obbligatori.</p>
+
+        <form id="modulo-preventivo" method="post" action="/api/preventivo" enctype="multipart/form-data" novalidate>
+          <div class="campi">
+            <p class="campo"><label for="nome">Nome e cognome *</label><input id="nome" name="nome" required autocomplete="name" maxlength="120" /></p>
+            <p class="campo"><label for="azienda">Azienda *</label><input id="azienda" name="azienda" required autocomplete="organization" maxlength="160" /></p>
+            <p class="campo"><label for="email">Email *</label><input id="email" name="email" type="email" required autocomplete="email" maxlength="160" /></p>
+            <p class="campo"><label for="telefono">Telefono</label><input id="telefono" name="telefono" type="tel" autocomplete="tel" maxlength="40" /></p>
+            <p class="campo"><label for="paese">Paese o provincia</label><input id="paese" name="paese" autocomplete="country-name" maxlength="80" /></p>
+            <p class="campo">
+              <label for="lavorazione">Lavorazione</label>
+              <select id="lavorazione" name="lavorazione">
+                {LAVORAZIONI_MODULO.map((l) => <option>{l}</option>)}
+              </select>
+            </p>
+            <p class="campo"><label for="materiale">Materiale</label><input id="materiale" name="materiale" placeholder="es. AISI 316, C45, ottone" maxlength="120" /></p>
+            <p class="campo"><label for="quantita">Quantità</label><input id="quantita" name="quantita" placeholder="es. 500 pezzi/anno" maxlength="60" /></p>
+          </div>
+          <p class="campo"><label for="messaggio">Descrizione della richiesta *</label><textarea id="messaggio" name="messaggio" rows="6" required maxlength="5000"></textarea></p>
+
+          <div class="campo">
+            <label for="allegati">Disegni tecnici</label>
+            <p class="aiuto" id="aiuto-allegati">Fino a {MAX_FILE_NUMERO} file, massimo {MAX_FILE_MB} MB ciascuno. Formati: PDF, DXF, DWG, STEP/STP, IGES/IGS.</p>
+            <input id="allegati" name="allegati" type="file" multiple accept={accetta} aria-describedby="aiuto-allegati" />
+            <ul class="elenco-file" id="elenco-file" aria-live="polite"></ul>
+          </div>
+
+          <p class="trappola" aria-hidden="true"><label for="sito_web">Non compilare questo campo</label><input id="sito_web" name="sito_web" tabindex="-1" autocomplete="off" /></p>
+
+          <p class="campo campo--spunta">
+            <input id="privacy" name="privacy" type="checkbox" value="si" required />
+            <label for="privacy">Ho letto l'<a href="/privacy/" target="_blank">informativa privacy</a> *</label>
+          </p>
+
+          <div id="esito" class="esito" role="alert" hidden></div>
+          <div id="avanzamento" class="avanzamento" hidden>
+            <label for="barra">Invio in corso…</label>
+            <progress id="barra" max="100" value="0"></progress>
+            <span id="percentuale">0%</span>
+          </div>
+
+          <p><button class="pulsante" type="submit" id="invia">Invia la richiesta</button></p>
+        </form>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Miglioramento progressivo: senza JavaScript il modulo funziona comunque.
+  // Con JavaScript:
+  //  - i file troppo grandi o nel formato sbagliato vengono segnalati PRIMA di
+  //    caricarli (da rete lenta 20 MB sono minuti di attesa sprecati);
+  //  - durante l'invio si vede una barra di avanzamento;
+  //  - se la connessione cade, i dati restano nel modulo e si può riprovare.
+  import { MAX_FILE_BYTE, MAX_FILE_MB, MAX_FILE_NUMERO, formatoAmmesso } from '../data/preventivo';
+
+  const modulo = document.getElementById('modulo-preventivo') as HTMLFormElement;
+  const inputFile = document.getElementById('allegati') as HTMLInputElement;
+  const elencoFile = document.getElementById('elenco-file') as HTMLUListElement;
+  const esito = document.getElementById('esito') as HTMLDivElement;
+  const avanzamento = document.getElementById('avanzamento') as HTMLDivElement;
+  const barra = document.getElementById('barra') as HTMLProgressElement;
+  const percentuale = document.getElementById('percentuale') as HTMLSpanElement;
+  const pulsante = document.getElementById('invia') as HTMLButtonElement;
+
+  const mb = (b: number) => `${(b / 1024 / 1024).toFixed(1)} MB`;
+
+  function problemiFile(): string[] {
+    const file = Array.from(inputFile.files ?? []);
+    const problemi: string[] = [];
+    if (file.length > MAX_FILE_NUMERO) problemi.push(`Si possono allegare al massimo ${MAX_FILE_NUMERO} file.`);
+    for (const f of file) {
+      if (f.size > MAX_FILE_BYTE) problemi.push(`«${f.name}» pesa ${mb(f.size)}: il massimo è ${MAX_FILE_MB} MB.`);
+      if (!formatoAmmesso(f.name)) problemi.push(`«${f.name}» non è in un formato accettato.`);
+    }
+    return problemi;
+  }
+
+  function mostraErrori(errori: string[]) {
+    esito.hidden = false;
+    esito.className = 'esito avviso avviso--errore';
+    esito.innerHTML = '';
+    const titolo = document.createElement('p');
+    titolo.innerHTML = '<strong>La richiesta non è stata inviata.</strong>';
+    const lista = document.createElement('ul');
+    errori.forEach((e) => { const li = document.createElement('li'); li.textContent = e; lista.append(li); });
+    esito.append(titolo, lista);
+    esito.scrollIntoView({ block: 'center' });
+  }
+
+  inputFile.addEventListener('change', () => {
+    elencoFile.innerHTML = '';
+    for (const f of Array.from(inputFile.files ?? [])) {
+      const li = document.createElement('li');
+      li.textContent = `${f.name} – ${mb(f.size)}`;
+      if (f.size > MAX_FILE_BYTE || !formatoAmmesso(f.name)) li.className = 'file-errato';
+      elencoFile.append(li);
+    }
+    const problemi = problemiFile();
+    if (problemi.length) mostraErrori(problemi); else esito.hidden = true;
+  });
+
+  modulo.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const errori: string[] = [];
+    for (const campo of Array.from(modulo.querySelectorAll<HTMLInputElement>('[required]'))) {
+      if (!campo.checkValidity()) {
+        const etichetta = modulo.querySelector(`label[for="${campo.id}"]`)?.textContent?.replace('*', '').trim();
+        errori.push(campo.type === 'checkbox' ? "Serve la presa visione dell'informativa privacy." : `Controlla il campo «${etichetta}».`);
+      }
+    }
+    errori.push(...problemiFile());
+    if (errori.length) { mostraErrori(errori); return; }
+
+    const richiesta = new XMLHttpRequest();
+    richiesta.open('POST', modulo.action);
+    richiesta.setRequestHeader('Accept', 'application/json');
+    richiesta.upload.addEventListener('progress', (e) => {
+      if (!e.lengthComputable) return;
+      const p = Math.round((e.loaded / e.total) * 100);
+      barra.value = p;
+      percentuale.textContent = `${p}% (${mb(e.loaded)} di ${mb(e.total)})`;
+    });
+    const fine = () => { pulsante.disabled = false; avanzamento.hidden = true; };
+    richiesta.addEventListener('load', () => {
+      fine();
+      let risposta: { ok: boolean; codice?: string; errori?: string[] } | undefined;
+      try { risposta = JSON.parse(richiesta.responseText); } catch { /* risposta non valida */ }
+      if (risposta?.ok) {
+        window.location.href = `/preventivo/inviato/?codice=${encodeURIComponent(risposta.codice ?? '')}`;
+      } else {
+        mostraErrori(risposta?.errori ?? [`Errore del server (${richiesta.status}). Riprovate tra qualche minuto o scrivete a commerciale@tornerievalbrenta.it.`]);
+      }
+    });
+    richiesta.addEventListener('error', () => {
+      fine();
+      mostraErrori(['La connessione si è interrotta durante l\'invio. I dati sono ancora nel modulo: controllate la rete e premete di nuovo «Invia la richiesta», oppure mandate il disegno a commerciale@tornerievalbrenta.it.']);
+    });
+    esito.hidden = true;
+    pulsante.disabled = true;
+    avanzamento.hidden = false;
+    barra.value = 0;
+    richiesta.send(new FormData(modulo));
+  });
+</script>
+
+<style>
+  .contatti { display: grid; gap: 2.5rem; }
+  @media (min-width: 60rem) { .contatti { grid-template-columns: 1fr 2fr; } }
+  .contatti h2 { margin-top: 0; }
+  address { font-style: normal; margin-bottom: 1rem; }
+  .recapiti { display: grid; grid-template-columns: auto 1fr; gap: 0.3rem 1rem; }
+  .recapiti dt { color: var(--colore-testo-tenue); }
+  .recapiti dd { margin: 0; overflow-wrap: anywhere; }
+  .modulo-preventivo { background: var(--colore-sfondo-alt); padding: var(--spazio); border-radius: var(--raggio); scroll-margin-top: 5rem; }
+  .campi { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .campo { margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .campo label { font-weight: 600; }
+  input:not([type='checkbox']), select, textarea {
+    font: inherit; padding: 0.65rem 0.75rem; border: 1px solid #8a96a1; border-radius: var(--raggio); background: #fff; width: 100%;
+  }
+  input[type='file'] { padding: 0.5rem; }
+  .campo--spunta { flex-direction: row; align-items: center; gap: 0.6rem; }
+  .campo--spunta input { width: 1.3rem; height: 1.3rem; }
+  .campo--spunta label { font-weight: normal; }
+  .aiuto { margin: 0; font-size: 0.92rem; color: var(--colore-testo-tenue); }
+  .elenco-file { margin: 0.25rem 0 0; padding-left: 1.2rem; font-size: 0.95rem; }
+  .elenco-file :global(.file-errato) { color: var(--colore-errore); font-weight: 600; }
+  .trappola { position: absolute; left: -9999px; }
+  .esito { margin-bottom: 1rem; }
+  .avanzamento { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .avanzamento progress { flex: 1; min-width: 10rem; height: 1rem; }
+</style>
