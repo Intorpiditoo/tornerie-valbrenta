@@ -13,7 +13,8 @@
     "cms": "decap-server",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "astro build && node --test"
   },
   "dependencies": {
     "@astrojs/node": "11.1.14",
