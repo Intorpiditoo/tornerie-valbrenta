@@ -1,6 +1,97 @@
 ---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import InvitoPreventivo from '../components/InvitoPreventivo.astro';
+import ElencoNotizie from '../components/ElencoNotizie.astro';
+import { azienda } from '../data/azienda';
+import officina from '../assets/azienda/officina.jpg';
+
+const lavorazioni = (await getCollection('lavorazioni')).sort((a, b) => a.data.ordine - b.data.ordine);
+const materiali = ['acciaio al carbonio', 'acciaio inox AISI 304 e 316', 'ottone', 'alluminio', 'ghisa', 'acciai temprati'];
 ---
-<Base titolo="Tornerie Valbrenta" descrizione="Lavorazioni meccaniche di precisione conto terzi.">
-  <div class="contenitore sezione"><h1>Tornerie Valbrenta</h1></div>
+<Base
+  titolo="Tornerie Valbrenta | Tornitura, fresatura e rettifica conto terzi a Vicenza"
+  descrizione="Officina meccanica di precisione a Valbrenta (VI): tornitura CNC, fresatura CNC e rettifica conto terzi su acciaio, inox, ottone e alluminio. Inviaci il disegno."
+>
+  <section class="apertura">
+    <Picture src={officina} alt="" formats={['avif', 'webp']} widths={[640, 1024, 1600]} sizes="100vw" width={1600} loading="eager" fetchpriority="high" quality={60} class="apertura__sfondo" />
+    <div class="contenitore apertura__testo">
+      <p class="apertura__occhiello">Lavorazioni meccaniche di precisione conto terzi · dal {azienda.fondazione}</p>
+      <h1>Tornitura, fresatura e rettifica su disegno, a Valbrenta (Vicenza)</h1>
+      <p class="apertura__sintesi">Pezzi in acciaio, acciaio inox, ottone e alluminio per automotive, oleodinamica e macchine agricole. Dal prototipo alla serie, con tolleranze fino a due millesimi.</p>
+      <p class="apertura__azioni">
+        <a class="pulsante" href="/contatti/#preventivo">Inviaci un disegno</a>
+        <a class="pulsante pulsante--secondario pulsante--chiaro" href="/lavorazioni/">Vedi le lavorazioni</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="sezione">
+    <div class="contenitore">
+      <h2>Che cosa sappiamo fare</h2>
+      <div class="griglia">
+        {lavorazioni.map((l) => (
+          <article class="scheda">
+            <div class="scheda__corpo">
+              <h3><a href={`/lavorazioni/${l.id}/`}>{l.data.titolo}</a></h3>
+              <p>{l.data.sintesi}</p>
+              <dl class="cifre">
+                <div><dt>{l.data.dimensioniMassime[0].voce}</dt><dd>{l.data.dimensioniMassime[0].valore}</dd></div>
+                <div><dt>{l.data.tolleranze[0].voce}</dt><dd>{l.data.tolleranze[0].valore}</dd></div>
+              </dl>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sezione sezione--alt">
+    <div class="contenitore due-colonne">
+      <div>
+        <h2>Materiali che lavoriamo tutti i giorni</h2>
+        <ul class="etichette">{materiali.map((m) => <li>{m}</li>)}</ul>
+        <p>Sì, lavoriamo l'<strong>acciaio inox</strong> da sempre: AISI 303, 304, 316 e 316L, anche su pezzi di precisione rettificati.</p>
+      </div>
+      <div>
+        <h2>In due righe</h2>
+        <ul class="punti">
+          <li><strong>{new Date().getFullYear() - azienda.fondazione} anni</strong> di lavorazioni per conto terzi</li>
+          <li><strong>{azienda.dipendenti} persone</strong> fra officina, ufficio tecnico e qualità</li>
+          <li>Certificati <a href="/certificazioni/">ISO 9001, ISO 14001 e IATF 16949</a></li>
+          <li>Clienti in {azienda.zoneServite.slice(0, 5).join(', ')}, Austria e Germania</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sezione">
+    <div class="contenitore">
+      <h2>Ultime notizie</h2>
+      <ElencoNotizie limite={2} livelloTitolo={3} />
+      <p><a href="/notizie/">Tutte le notizie</a></p>
+    </div>
+  </section>
+
+  <InvitoPreventivo />
 </Base>
+
+<style>
+  .apertura { position: relative; color: #fff; background: var(--colore-primario-scuro); overflow: hidden; }
+  .apertura :global(.apertura__sfondo) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35; }
+  .apertura__testo { position: relative; padding-block: clamp(3rem, 10vw, 7rem); }
+  .apertura h1 { color: #fff; max-width: 48rem; }
+  .apertura__occhiello { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9rem; color: #f3b48f; }
+  .apertura__sintesi { font-size: 1.2rem; max-width: 40rem; }
+  .apertura__azioni { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
+  .pulsante--chiaro { color: #fff; border-color: #fff; }
+  .pulsante--chiaro:hover { background: #fff; color: var(--colore-primario-scuro); border-color: #fff; }
+  .cifre { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.5rem 0 0; }
+  .cifre dt { font-size: 0.85rem; color: var(--colore-testo-tenue); }
+  .cifre dd { margin: 0; font-weight: 700; font-family: var(--font-mono); }
+  .due-colonne { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .due-colonne h2 { margin-top: 0; }
+  .punti { padding-left: 1.2rem; }
+  .punti li { margin-bottom: 0.4rem; }
+</style>

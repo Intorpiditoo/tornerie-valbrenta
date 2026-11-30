@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Briciole from '../../components/Briciole.astro';
+
+export async function getStaticPaths() {
+  const notizie = await getCollection('notizie', (n) => import.meta.env.DEV || !n.data.bozza);
+  return notizie.map((notizia) => ({ params: { id: notizia.id }, props: { notizia } }));
+}
+const { notizia } = Astro.props;
+const d = notizia.data;
+const { Content } = await render(notizia);
+const anteprima = d.immagine ? await getImage({ src: d.immagine, width: 1200, format: 'jpg' }) : undefined;
+const formatoData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+const articolo = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: d.titolo,
+  datePublished: d.data.toISOString(),
+  description: d.sommario,
+  publisher: { '@id': 'https://www.tornerievalbrenta.it/#azienda' },
+  ...(anteprima ? { image: new URL(anteprima.src, Astro.site).href } : {}),
+};
+---
+<Base titolo={`${d.titolo} | Tornerie Valbrenta`} descrizione={d.sommario} immagine={anteprima?.src} tipo="article" datiStrutturati={[articolo]} noindex={d.bozza}>
+  <article class="contenitore sezione notizia">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Notizie', url: '/notizie/' }, { nome: d.titolo, url: `/notizie/${notizia.id}/` }]} />
+    {d.bozza && <p class="avviso">Questa è una <strong>bozza</strong>: la vedi solo in anteprima, non comparirà sul sito pubblicato.</p>}
+    <p><time datetime={d.data.toISOString().slice(0, 10)}>{formatoData.format(d.data)}</time></p>
+    <h1>{d.titolo}</h1>
+    <p class="sottotitolo">{d.sommario}</p>
+    {d.immagine && (
+      <Picture src={d.immagine} alt={d.testoAlternativo ?? ''} formats={['avif', 'webp']} widths={[480, 800, 1200]} width={1200} sizes="(min-width: 50rem) 46rem, 100vw" quality={75} loading="eager" />
+    )}
+    <div class="testo"><Content /></div>
+    <p><a href="/notizie/">← Tutte le notizie</a></p>
+  </article>
+</Base>
+<style>
+  .notizia { max-width: 50rem; }
+  .notizia :global(img) { border-radius: var(--raggio); margin-block: 1.5rem; width: 100%; }
+  time { color: var(--colore-testo-tenue); }
+</style>

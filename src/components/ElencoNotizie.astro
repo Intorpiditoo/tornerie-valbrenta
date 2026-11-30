@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+
+interface Props { limite?: number; livelloTitolo?: 2 | 3 }
+const { limite, livelloTitolo = 2 } = Astro.props;
+const Titolo = `h${livelloTitolo}`;
+
+// In sviluppo si vedono anche le bozze; nel sito costruito no.
+const notizie = (await getCollection('notizie', (n) => import.meta.env.DEV || !n.data.bozza))
+  .sort((a, b) => b.data.data.getTime() - a.data.data.getTime())
+  .slice(0, limite);
+const formatoData = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+{notizie.length === 0 ? (
+  <p>Nessuna notizia pubblicata.</p>
+) : (
+  <div class="griglia">
+    {notizie.map((n) => (
+      <article class="scheda">
+        {n.data.immagine && (
+          <Picture src={n.data.immagine} alt="" formats={['avif', 'webp']} widths={[400, 640]} width={640} sizes="(min-width: 72rem) 22rem, 100vw" quality={70} loading="lazy" />
+        )}
+        <div class="scheda__corpo">
+          <time datetime={n.data.data.toISOString().slice(0, 10)}>{formatoData.format(n.data.data)}</time>
+          <Titolo><a href={`/notizie/${n.id}/`}>{n.data.titolo}</a></Titolo>
+          {n.data.bozza && <strong>(bozza, non pubblicata)</strong>}
+          <p>{n.data.sommario}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+)}
+<style>
+  time { font-size: 0.9rem; color: var(--colore-testo-tenue); }
+  .scheda__corpo :is(h2, h3) { font-size: 1.2rem; }
+</style>

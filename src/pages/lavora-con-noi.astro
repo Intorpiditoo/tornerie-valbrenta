@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Briciole from '../components/Briciole.astro';
+import { azienda } from '../data/azienda';
+
+const posizioni = [
+  {
+    titolo: 'Tornitore CNC',
+    tipo: 'Tempo pieno, indeterminato',
+    descrizione: 'Attrezzaggio e conduzione di torni CNC Fanuc e Siemens, lettura del disegno meccanico, controllo con strumenti di misura.',
+    requisiti: ['Esperienza di almeno 2 anni su torni CNC', 'Lettura del disegno tecnico e delle tolleranze', 'Disponibilità a lavorare su due turni'],
+  },
+  {
+    titolo: 'Addetto/a alla rettifica',
+    tipo: 'Tempo pieno, indeterminato',
+    descrizione: 'Conduzione di rettificatrici cilindriche CNC, controllo dimensionale e compilazione delle schede di controllo.',
+    requisiti: ['Diploma tecnico (meccanica o meccatronica)', 'Uso di micrometri e comparatori', 'Anche prima esperienza: la formazione la facciamo noi'],
+  },
+];
+const offerta = posizioni.map((p) => ({
+  '@context': 'https://schema.org',
+  '@type': 'JobPosting',
+  title: p.titolo,
+  description: `<p>${p.descrizione}</p><ul>${p.requisiti.map((r) => `<li>${r}</li>`).join('')}</ul>`,
+  employmentType: 'FULL_TIME',
+  datePosted: '2026-11-01',
+  hiringOrganization: { '@id': 'https://www.tornerievalbrenta.it/#azienda' },
+  jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: azienda.indirizzo.via, addressLocality: azienda.indirizzo.citta, postalCode: azienda.indirizzo.cap, addressRegion: azienda.indirizzo.provincia, addressCountry: 'IT' } },
+}));
+---
+<Base
+  titolo="Lavora con noi: tornitori e operatori CNC a Valbrenta (VI) | Tornerie Valbrenta"
+  descrizione="Posizioni aperte in Tornerie Valbrenta a Valbrenta (Vicenza): tornitore CNC, addetto alla rettifica. Invia il tuo curriculum, anche senza una posizione aperta."
+  datiStrutturati={offerta}
+>
+  <div class="contenitore sezione">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Lavora con noi', url: '/lavora-con-noi/' }]} />
+    <h1>Lavora con noi</h1>
+    <p class="sottotitolo">Cerchiamo persone che abbiano voglia di imparare un mestiere di precisione. In officina lavoriamo in {azienda.dipendenti}, e molti di noi sono entrati da apprendisti.</p>
+
+    <h2>Posizioni aperte</h2>
+    <div class="griglia">
+      {posizioni.map((p) => (
+        <article class="scheda">
+          <div class="scheda__corpo">
+            <h3>{p.titolo}</h3>
+            <p><em>{p.tipo} · {azienda.indirizzo.citta} ({azienda.indirizzo.provincia})</em></p>
+            <p>{p.descrizione}</p>
+            <ul>{p.requisiti.map((r) => <li>{r}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <h2>Come candidarsi</h2>
+    <div class="testo">
+      <p>Manda il curriculum a <a href={`mailto:${azienda.emailPersonale}?subject=Candidatura`}>{azienda.emailPersonale}</a> indicando la posizione che ti interessa. Accettiamo anche candidature spontanee, in particolare da diplomati degli istituti tecnici e professionali della zona.</p>
+      <p>Rispondiamo a tutti entro due settimane. I dati del curriculum sono trattati solo per la selezione, come spiegato nell'<a href="/privacy/">informativa privacy</a>.</p>
+    </div>
+  </div>
+</Base>

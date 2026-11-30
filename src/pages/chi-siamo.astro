@@ -1,0 +1,59 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Briciole from '../components/Briciole.astro';
+import InvitoPreventivo from '../components/InvitoPreventivo.astro';
+import { azienda, indirizzoCompleto } from '../data/azienda';
+import officina from '../assets/azienda/officina.jpg';
+---
+<Base
+  titolo="Chi siamo: officina meccanica conto terzi dal 1994 | Tornerie Valbrenta"
+  descrizione="Dal 1994 Tornerie Valbrenta lavora conto terzi a Valbrenta (Vicenza): 34 persone, tornitura, fresatura e rettifica per automotive, oleodinamica e macchine agricole."
+>
+  <div class="contenitore sezione">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Chi siamo', url: '/chi-siamo/' }]} />
+    <h1>Chi siamo</h1>
+    <p class="sottotitolo">Un'officina di famiglia che dal {azienda.fondazione} lavora su disegno per le aziende meccaniche del Nord Italia e dell'area tedesca.</p>
+
+    <div class="disposizione">
+      <div class="testo">
+        <h2>La nostra storia</h2>
+        <p>Tornerie Valbrenta nasce nel {azienda.fondazione} a Valbrenta, in provincia di Vicenza, con due torni e un'idea semplice: fare bene il pezzo che il cliente ha disegnato, e consegnarlo quando serve.</p>
+        <p>In trent'anni l'officina è cresciuta insieme ai suoi clienti. Ai torni si sono aggiunti i centri di fresatura, il cinque assi e il reparto di rettifica; oggi lavoriamo in {azienda.dipendenti} persone su una superficie coperta di 4.500 m².</p>
+
+        <h2>Per chi lavoriamo</h2>
+        <p>Siamo fornitori conto terzi: non abbiamo un catalogo di prodotti nostri, realizziamo i particolari che i clienti progettano. I settori principali sono:</p>
+        <ul>
+          <li><strong>Automotive</strong>: perni, alberi e boccole per fornitori di primo e secondo livello</li>
+          <li><strong>Oleodinamica e idraulica</strong>: raccordi, corpi valvola, blocchi e steli</li>
+          <li><strong>Macchine agricole</strong>: alberi di trasmissione, flange e particolari di grandi dimensioni</li>
+        </ul>
+
+        <h2>Come lavoriamo</h2>
+        <ol>
+          <li>Ci mandate il disegno (PDF, DXF, DWG o STEP) con quantità e materiale.</li>
+          <li>L'ufficio tecnico valuta la fattibilità e vi risponde con un preventivo, di solito entro due giorni lavorativi.</li>
+          <li>Produciamo, controlliamo e consegniamo con la documentazione richiesta (certificati materiale 3.1, rapporti di collaudo).</li>
+        </ol>
+      </div>
+      <figure>
+        <Picture src={officina} alt="Il reparto produzione di Tornerie Valbrenta" formats={['avif', 'webp']} widths={[480, 800]} width={800} sizes="(min-width: 60rem) 30rem, 100vw" quality={70} />
+        <figcaption>Il reparto produzione a Valbrenta.</figcaption>
+      </figure>
+    </div>
+
+    <section class="avviso" aria-labelledby="dove">
+      <h2 id="dove">Dove siamo</h2>
+      <p>{indirizzoCompleto}, a pochi minuti dalla SS47 della Valsugana, fra Bassano del Grappa e Trento. Lavoriamo con clienti in {azienda.zoneServite.join(', ')}.</p>
+    </section>
+  </div>
+  <InvitoPreventivo />
+</Base>
+<style>
+  .disposizione { display: grid; gap: 2rem; }
+  @media (min-width: 60rem) { .disposizione { grid-template-columns: 3fr 2fr; } }
+  figure { margin: 0; }
+  figure :global(img) { border-radius: var(--raggio); }
+  figcaption { font-size: 0.92rem; color: var(--colore-testo-tenue); margin-top: 0.5rem; }
+  .avviso { margin-top: 2rem; }
+</style>

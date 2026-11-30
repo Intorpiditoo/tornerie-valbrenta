@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import Briciole from '../../components/Briciole.astro';
+import ElencoNotizie from '../../components/ElencoNotizie.astro';
+---
+<Base titolo="Notizie dall'officina | Tornerie Valbrenta" descrizione="Nuovi macchinari, fiere e novità da Tornerie Valbrenta, officina di lavorazioni meccaniche conto terzi a Valbrenta (Vicenza).">
+  <div class="contenitore sezione">
+    <Briciole voci={[{ nome: 'Home', url: '/' }, { nome: 'Notizie', url: '/notizie/' }]} />
+    <h1>Notizie dall'officina</h1>
+    <p class="sottotitolo">Nuovi macchinari, fiere e novità dal nostro reparto produzione.</p>
+    <ElencoNotizie />
+  </div>
+</Base>
