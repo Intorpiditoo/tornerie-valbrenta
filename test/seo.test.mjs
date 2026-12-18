@@ -63,10 +63,31 @@ test('le schede di lavorazione citano materiale e zona nel titolo (R6)', async (
   }
 });
 
+test('le sigle come CNC restano maiuscole dentro le frasi', async () => {
+  const html = await readFile(path.join(CARTELLA, 'lavorazioni', 'tornitura', 'index.html'), 'utf8');
+  assert.match(html, /preventivo di tornitura CNC/);
+  assert.match(html, /Dimensioni massime – tornitura CNC/);
+  assert.doesNotMatch(html, /tornitura cnc/);
+  const elenco = await readFile(path.join(CARTELLA, 'lavorazioni', 'index.html'), 'utf8');
+  assert.match(elenco, /corsa X × Y × Z/, 'gli assi della fresatrice restano maiuscoli');
+});
+
 test('sitemap e robots.txt', async () => {
   const sitemap = await readFile(path.join(CARTELLA, 'sitemap-0.xml'), 'utf8');
   assert.match(sitemap, /lavorazioni\/tornitura\//);
   assert.doesNotMatch(sitemap, /admin|preventivo\//);
   const robots = await readFile(path.join(CARTELLA, 'robots.txt'), 'utf8');
   assert.match(robots, /Sitemap: https:\/\/www\.tornerievalbrenta\.it\/sitemap-index\.xml/);
+});
+
+test('gli elementi con l\'attributo hidden restano nascosti anche se hanno uno stile display', async () => {
+  // La barra «Invio in corso…» del modulo preventivo ha display: flex e senza questa regola
+  // si vedeva già prima dell'invio.
+  const html = await readFile(path.join(CARTELLA, 'contatti', 'index.html'), 'utf8');
+  let css = (html.match(/<style[^>]*>[\s\S]*?<\/style>/g) ?? []).join('\n');
+  for (const href of html.match(/(?<=<link rel="stylesheet" href=")[^"]+/g) ?? []) {
+    css += await readFile(path.join(CARTELLA, href), 'utf8');
+  }
+  assert.ok(html.includes('id="avanzamento" class="avanzamento" hidden'), 'la barra di avanzamento parte nascosta');
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/, 'manca la regola [hidden] { display: none !important }');
 });

@@ -9,6 +9,7 @@ import GalleriaFoto from '../../components/GalleriaFoto.astro';
 import TabellaTecnica from '../../components/TabellaTecnica.astro';
 import InvitoPreventivo from '../../components/InvitoPreventivo.astro';
 import { azienda } from '../../data/azienda';
+import { nelTesto } from '../../lib/testo';
 
 export async function getStaticPaths() {
   const lavorazioni = await getCollection('lavorazioni');
@@ -65,13 +66,13 @@ const servizio = {
     <section aria-labelledby="titolo-capacita">
       <h2 id="titolo-capacita">Dimensioni massime e tolleranze</h2>
       <div class="griglia">
-        <TabellaTecnica titolo={`Dimensioni massime – ${d.titolo.toLowerCase()}`} righe={d.dimensioniMassime} />
-        <TabellaTecnica titolo={`Tolleranze ottenibili – ${d.titolo.toLowerCase()}`} righe={d.tolleranze} />
+        <TabellaTecnica titolo={`Dimensioni massime – ${nelTesto(d.titolo)}`} righe={d.dimensioniMassime} />
+        <TabellaTecnica titolo={`Tolleranze ottenibili – ${nelTesto(d.titolo)}`} righe={d.tolleranze} />
       </div>
       <p class="nota">Valori indicativi: per pezzi fuori da questi limiti o con tolleranze più strette contattate l'ufficio tecnico.</p>
     </section>
   </article>
-  <InvitoPreventivo titolo={`Ci serve il disegno per un preventivo di ${d.titolo.toLowerCase()}`} />
+  <InvitoPreventivo titolo={`Ci serve il disegno per un preventivo di ${nelTesto(d.titolo)}`} />
   <p class="visivamente-nascosto">Materiali: {tuttiMateriali.join(', ')}.</p>
 </Base>
 
