@@ -4,6 +4,7 @@ import { Picture } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Briciole from '../../components/Briciole.astro';
 import InvitoPreventivo from '../../components/InvitoPreventivo.astro';
+import { nelTesto } from '../../lib/testo';
 
 const lavorazioni = (await getCollection('lavorazioni')).sort((a, b) => a.data.ordine - b.data.ordine);
 ---
@@ -23,7 +24,7 @@ const lavorazioni = (await getCollection('lavorazioni')).sort((a, b) => a.data.o
           <div class="scheda__corpo">
             <h2><a href={`/lavorazioni/${l.id}/`}>{l.data.titolo}</a></h2>
             <p>{l.data.sintesi}</p>
-            <p><strong>Max:</strong> {l.data.dimensioniMassime[0].voce.toLowerCase()} {l.data.dimensioniMassime[0].valore} · <strong>Tolleranza:</strong> {l.data.tolleranze[0].valore}</p>
+            <p><strong>Max:</strong> {nelTesto(l.data.dimensioniMassime[0].voce)} {l.data.dimensioniMassime[0].valore} · <strong>Tolleranza:</strong> {l.data.tolleranze[0].valore}</p>
           </div>
         </article>
       ))}

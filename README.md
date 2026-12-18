@@ -11,6 +11,22 @@ Contiene:
 - il **modulo di richiesta preventivo** con allegati tecnici fino a 20 MB;
 - il **pannello notizie** per il marketing, all'indirizzo `/admin/`.
 
+## Schermate
+
+| Home | Scheda di lavorazione |
+|---|---|
+| ![Home page con le tre lavorazioni](docs/screenshots/home.png) | ![Scheda della tornitura CNC](docs/screenshots/scheda-tornitura.png) |
+
+| Modulo di richiesta preventivo | Richiesta ricevuta |
+|---|---|
+| ![Modulo preventivo compilato con un disegno allegato](docs/screenshots/modulo-preventivo.png) | ![Pagina di conferma con il codice della richiesta](docs/screenshots/preventivo-inviato.png) |
+
+| Pannello notizie (`/admin/`) | Da telefono |
+|---|---|
+| ![Modifica di una notizia nel pannello Decap CMS](docs/screenshots/pannello-notizie.png) | <img src="docs/screenshots/telefono-home.png" alt="Home da telefono" width="180"> <img src="docs/screenshots/telefono-menu.png" alt="Menu aperto da telefono" width="180"> |
+
+I dati del modulo nelle schermate sono di prova.
+
 ## Che cosa serve
 
 | Programma | Versione | Come verificarlo |
@@ -26,7 +42,7 @@ Funziona su Windows, macOS e Linux. Non servono database, Docker o account ester
 Da Prompt dei comandi, PowerShell o terminale:
 
 ```bash
-git clone https://github.com/Federico-ITS/tornerie-valbrenta.git
+git clone https://github.com/Intorpiditoo/tornerie-valbrenta.git
 cd tornerie-valbrenta
 npm install
 npm start
@@ -88,12 +104,14 @@ src/
   pages/                 una pagina del sito per ogni file
   pages/api/preventivo.ts  ricezione del modulo preventivo (unica parte lato server)
   lib/richieste.ts       salvataggio delle richieste e invio delle email
+  lib/testo.ts           titoli usati dentro le frasi («tornitura CNC», non «tornitura cnc»)
 public/
   certificati/           i PDF dei certificati
   admin/config.yml       configurazione del pannello notizie
   admin/decap/           il pannello notizie (Decap CMS 3.18.0), incluso nel progetto
 richieste/               richieste di preventivo ricevute (esclusa da Git: contiene dati dei clienti)
 test/                    prove automatiche
+docs/screenshots/        le schermate di questo README
 ```
 
 ## Manutenzione frequente
